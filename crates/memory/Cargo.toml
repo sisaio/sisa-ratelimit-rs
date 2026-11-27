@@ -1,0 +1,28 @@
+[package]
+name = "sisa-ratelimit-memory"
+description = "The in-process GCRA rate limiter of Sisa Ratelimit, on governor"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords = ["rate-limit", "gcra", "governor", "async"]
+categories = ["asynchronous", "network-programming"]
+
+[lints]
+workspace = true
+
+[dependencies]
+# The contract this crate implements.
+sisa-ratelimit-core = { workspace = true }
+
+# The keyed GCRA engine.
+governor = { workspace = true }
+
+# The sweeper task that drops idle keys.
+tokio = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

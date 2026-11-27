@@ -1,0 +1,31 @@
+[package]
+name = "sisa-ratelimit-redis"
+description = "The GCRA rate limiter of Sisa Ratelimit on a Redis-family server, shared across instances"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords = ["rate-limit", "gcra", "redis", "valkey", "async"]
+categories = ["asynchronous", "network-programming"]
+
+[lints]
+workspace = true
+
+[dependencies]
+# The contract this crate implements.
+sisa-ratelimit-core = { workspace = true }
+
+# The error type's `Display` and `Error` implementations.
+thiserror = { workspace = true }
+
+# The client the GCRA script runs through.
+redis = { workspace = true }
+
+# The timeout on each check.
+tokio = { workspace = true }
+
+[dev-dependencies]
+testcontainers-modules = { workspace = true }

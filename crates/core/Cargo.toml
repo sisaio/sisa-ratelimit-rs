@@ -1,0 +1,25 @@
+[package]
+name = "sisa-ratelimit-core"
+description = "Quotas, decisions and the limiter contract of Sisa Ratelimit"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords = ["rate-limit", "gcra", "async"]
+categories = ["asynchronous", "network-programming"]
+
+[lints]
+workspace = true
+
+[dependencies]
+# The error type's `Display` and `Error` implementations.
+thiserror = { workspace = true }
+
+# The warning when a limiter fails open.
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

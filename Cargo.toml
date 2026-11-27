@@ -1,0 +1,55 @@
+# The library crates: the contract, the two stores, and the facade that re-exports them.
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+authors = ["Sang Au <auvansang@outlook.com>"]
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+repository = "https://github.com/sisaio/sisa-ratelimit-rs"
+readme = "README.md"
+
+# Lints every package takes, through its `[lints] workspace = true`. The same block is in every
+# sisaio crate repository.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+shadow_unrelated = "warn"
+min_ident_chars = "warn"
+unwrap_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+
+[workspace.dependencies]
+# The library crates, at the coordinated version.
+sisa-ratelimit-core = { path = "crates/core", version = "0.1.0" }
+sisa-ratelimit-memory = { path = "crates/memory", version = "0.1.0" }
+sisa-ratelimit-redis = { path = "crates/redis", version = "0.1.0" }
+
+# The in-memory GCRA engine: keyed limiters on dashmap, with quanta's clock and no jitter.
+governor = { version = "0.10.4", default-features = false, features = ["std", "dashmap", "quanta"] }
+
+# Redis client library, with scripts for the GCRA script and no other default feature.
+redis = { version = "1.7.1", default-features = false, features = ["aio", "tokio-comp", "script", "connection-manager"] }
+
+# Async building blocks: the Redis timeout and the memory store's sweeper.
+tokio = { version = "1.53.3", features = ["rt", "macros", "time"] }
+tracing = { version = "0.1.44" }
+
+# Error types: the mechanical `Display` and `Error` implementations.
+thiserror = { version = "2.0.21" }
+
+# Tests: a Redis server per test in Docker.
+testcontainers-modules = { version = "0.15.0", features = ["redis"] }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
