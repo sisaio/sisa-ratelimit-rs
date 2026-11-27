@@ -1,0 +1,36 @@
+[package]
+name = "sisa-ratelimit"
+description = "Per-key GCRA rate limiting for Rust services, in memory or shared across instances through Redis"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords = ["rate-limit", "gcra", "redis", "valkey", "async"]
+categories = ["asynchronous", "network-programming"]
+
+[lints]
+workspace = true
+
+[features]
+# No default: an application names the limiters it uses.
+default = []
+# The in-process limiter, on governor.
+memory = ["dep:sisa-ratelimit-memory"]
+# The limiter on a Redis-family server.
+redis = ["dep:sisa-ratelimit-redis"]
+
+[dependencies]
+# One crate per part; this one only re-exports them.
+sisa-ratelimit-core = { workspace = true }
+sisa-ratelimit-memory = { workspace = true, optional = true }
+sisa-ratelimit-redis = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true }
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
