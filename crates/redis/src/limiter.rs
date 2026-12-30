@@ -77,24 +77,25 @@ where
 
     async fn check(&self, key: &str, quota: &Quota, cost: u32) -> Result<Decision, Self::Error> {
         quota.validate(cost)?;
+
         let mut connection = self.connection.clone();
         let mut invocation = GCRA.key(self.redis_key(key, quota));
         invocation
-            .arg(u64::try_from(quota.period.as_millis()).unwrap_or(u64::MAX))
-            .arg(quota.limit)
+            .arg(u64::try_from(quota.emission_interval().as_micros()).unwrap_or(u64::MAX))
             .arg(quota.burst)
             .arg(cost);
         let reply: Vec<u64> =
             tokio::time::timeout(self.timeout, invocation.invoke_async(&mut connection))
                 .await
                 .map_err(|_| RedisRateLimitError::Timeout(self.timeout))??;
+
         Ok(match reply.as_slice() {
             [1, remaining, reset_after] => Decision::Allow {
                 remaining: u32::try_from(*remaining).unwrap_or(u32::MAX),
-                reset_after: Duration::from_millis(*reset_after),
+                reset_after: Duration::from_micros(*reset_after),
             },
             [_, retry_after, ..] => Decision::Deny {
-                retry_after: Duration::from_millis(*retry_after),
+                retry_after: Duration::from_micros(*retry_after),
             },
             _ => {
                 return Err(RedisRateLimitError::Redis(redis::RedisError::from((

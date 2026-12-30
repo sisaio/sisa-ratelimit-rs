@@ -14,6 +14,7 @@
 mod decision;
 mod error;
 mod fail_mode;
+mod failure_warning;
 mod quota;
 mod rate_limiter;
 

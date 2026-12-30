@@ -62,6 +62,32 @@ async fn the_burst_goes_at_once_then_waits_one_interval() {
     );
 }
 
+// A sixth of a second is no whole number of milliseconds. The checks of a key arrive together, so
+// little time passes on the server between them to make up for a rounding.
+#[tokio::test]
+async fn a_burst_of_an_uneven_interval_is_whole() {
+    let (_server, connection) = server().await;
+    let limiter = limiter(connection, "test");
+    let quota = Quota::per_second(6);
+
+    for round in 0..50 {
+        let key = format!("key-{round}");
+        let check = || limiter.check(&key, &quota, 1);
+        let decisions = tokio::join!(check(), check(), check(), check(), check(), check());
+        let mut remaining: Vec<u32> = <[_; 6]>::from(decisions)
+            .into_iter()
+            .map(|decision| match decision.unwrap() {
+                Decision::Allow { remaining, .. } => remaining,
+                Decision::Deny { retry_after } => panic!("denied for {retry_after:?}"),
+            })
+            .collect();
+        remaining.sort_unstable();
+        assert_eq!(remaining, [0, 1, 2, 3, 4, 5]);
+
+        assert!(!check().await.unwrap().is_allowed());
+    }
+}
+
 #[tokio::test]
 async fn a_unit_comes_back_after_one_interval() {
     let (_server, connection) = server().await;
