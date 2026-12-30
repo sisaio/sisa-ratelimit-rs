@@ -5,7 +5,7 @@ limiter keeps nothing outside its process.
 
 | Part | Form |
 | --- | --- |
-| Key | `{prefix}:{key}:{limit}/{period_ms}/{burst}`, such as `app:tenant:42:60/60000/10` |
+| Key | `{prefix}:{key}:{limit}/{period_ns}/{burst}`, the period in nanoseconds, such as `app:tenant:42:60/60000000000/10` |
 | Value | The key's TAT, a whole number of microseconds since 1970 on the server's clock, as decimal text |
 | Expiry | When the key is back at its full burst, rounded up to a millisecond |
 

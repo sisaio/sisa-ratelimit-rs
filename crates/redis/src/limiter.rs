@@ -16,7 +16,7 @@ const DEFAULT_TIMEOUT: Duration = Duration::from_millis(50);
 ///
 /// It runs on a connection the application opens, such as a `ConnectionManager` (the default) or
 /// a cluster connection, so TLS, Sentinel and reconnects are the connection's. A key is stored as
-/// `{prefix}:{key}:{limit}/{period_ms}/{burst}`, so the same key under two quotas is two limits,
+/// `{prefix}:{key}:{limit}/{period_ns}/{burst}`, so the same key under two quotas is two limits,
 /// as on the memory limiter.
 ///
 /// Cloning is cheap when the connection's is.
@@ -61,7 +61,7 @@ where
             "{}:{key}:{}/{}/{}",
             self.prefix,
             quota.limit,
-            quota.period.as_millis(),
+            quota.period.as_nanos(),
             quota.burst
         )
     }
