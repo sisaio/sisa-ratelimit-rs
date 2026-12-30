@@ -13,8 +13,11 @@ use testcontainers_modules::{
 };
 
 async fn server() -> (ContainerAsync<Redis>, ConnectionManager) {
+    let image = std::env::var("REDIS_IMAGE").unwrap_or_else(|_| "redis:8-alpine".into());
+    let (name, tag) = image.rsplit_once(':').expect("REDIS_IMAGE is name:tag");
     let container = Redis::default()
-        .with_tag("8-alpine")
+        .with_name(name)
+        .with_tag(tag)
         .start()
         .await
         .expect("Docker must be running to start Redis for the tests");
