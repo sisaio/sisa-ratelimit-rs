@@ -7,17 +7,23 @@ is in its [spec](specs/README.md), and what a key looks like on the server in
 
 ## Crates
 
-```text
-sisa-ratelimit             the crate an application adds: re-exports, one feature per limiter
-├── sisa-ratelimit-core    Quota, Decision, FailMode, and the RateLimiter trait
-├── sisa-ratelimit-memory  the limiter in the process, on governor
-└── sisa-ratelimit-redis   the limiter on a Redis-family server, one Lua script per check
+```mermaid
+flowchart TD
+    facade[sisa-ratelimit] --> memory[sisa-ratelimit-memory]
+    facade --> redis[sisa-ratelimit-redis]
+    memory --> core[sisa-ratelimit-core]
+    redis --> core
 ```
+
+An application adds `sisa-ratelimit`, which re-exports the rest, with one feature per limiter. The
+core has `Quota`, `Decision`, `FailMode` and the `RateLimiter` trait; the memory limiter runs in the
+process, on governor; the Redis one runs one Lua script per check.
 
 ## The algorithm
 
 Both limiters run GCRA. It keeps one time per key, the theoretical arrival time (TAT): when the key
-is back at its full burst. With an emission interval of `period / limit`, a check:
+is back at its full burst. With an emission interval of `period / limit`, rounded up to a
+microsecond, a check:
 
 1. Takes the later of the TAT and now, and adds the interval once for each unit of its cost.
 2. Is allowed when that is at most `interval × burst` ahead of now. The new TAT is kept, and the
@@ -37,7 +43,8 @@ is no window that starts over, where a key could spend twice its limit around th
   quota starts every key afresh.
 - **One count across instances, on Redis.** Every check is one script, which the server runs in one
   step, on the server's clock: clock skew between instances changes nothing.
-- **One count per process, in memory.** N instances let through N times the quota.
+- **One count per limiter, in memory.** Its clones share it, so a process builds one; N instances let
+  through N times the quota.
 - **A Redis count can be lost.** A failover before the key reached the replica, or an eviction, gives
   the key its full burst again.
 
