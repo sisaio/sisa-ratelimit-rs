@@ -138,14 +138,17 @@ async fn keys_quotas_and_prefixes_are_separate_and_a_denial_spends_nothing() {
             .unwrap()
             .is_allowed()
     );
-    let other = Quota::per_hour(10).with_burst(5);
-    assert!(
-        limiter
-            .check("first", &other, 5)
-            .await
-            .unwrap()
-            .is_allowed()
-    );
+    let smaller_burst = quota.with_burst(5);
+    let a_little_longer = Quota::new(10, quota.period + Duration::from_nanos(1));
+    for other in [smaller_burst, a_little_longer] {
+        assert!(
+            limiter
+                .check("first", &other, 5)
+                .await
+                .unwrap()
+                .is_allowed()
+        );
+    }
     let other_app = RedisRateLimiter::new(connection, "other");
     assert!(
         other_app

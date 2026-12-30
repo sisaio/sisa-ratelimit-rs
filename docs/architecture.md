@@ -39,8 +39,8 @@ is no window that starts over, where a key could spend twice its limit around th
 - **At most the quota.** Over any stretch of time a key spends at most its burst plus one unit for
   each interval that passed.
 - **A denied check spends nothing.** A caller that keeps trying isn't pushed back further.
-- **Two quotas never share a count.** The same key under two quotas is two limits, so changing a
-  quota starts every key afresh.
+- **Two quotas never share a count.** The same key under two quotas is two limits, so a key starts
+  with its full burst under a quota it hasn't met.
 - **One count across instances, on Redis.** Every check is one script, which the server runs in one
   step, on the server's clock: clock skew between instances changes nothing.
 - **One count per limiter, in memory.** Its clones share it, so a process builds one; N instances let
@@ -64,7 +64,8 @@ take the service down with it; one that guards against abuse, such as sign-in co
 1. **Both limiters decide alike.** Switching changes where the state lives, not what a quota allows.
 2. **The Redis script is the only reader and writer of a key,** it reads the time with the server's
    `TIME`, and it counts in whole microseconds, which Lua's numbers hold exactly.
-3. **`RateLimiter` is sealed,** so a method can be added without breaking anyone.
+3. **`RateLimiter` is sealed:** only the crates here implement it, through a module that the API docs
+   hide, so a method can be added without breaking anyone who uses it as documented.
 4. **A quota is checked before any state is read,** by `Quota::validate`.
 5. **A key never reaches a log, an error or `Debug`,** since it often holds an email address or a
    phone number.

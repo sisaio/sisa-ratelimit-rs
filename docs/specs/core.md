@@ -11,7 +11,7 @@ state and talks to no server.
 
 | Item | For |
 | --- | --- |
-| `Quota` | `limit` units per `period`, with up to `burst` at once. `new`, `per_second`, `per_minute`, `per_hour` and `per_day` set the burst to the limit; `with_burst` changes it |
+| `Quota` | `limit` units per `period`, one at a time every `period / limit`, rounded up to a microsecond, with up to `burst` at once. `new`, `per_second`, `per_minute`, `per_hour` and `per_day` set the burst to the limit; `with_burst` changes it |
 | `Quota::validate(cost)` | Refuses a quota or a cost no limiter can honour |
 | `Decision` | `Allow { remaining, reset_after }` or `Deny { retry_after }` |
 | `RateLimiter` | `check(key, quota, cost)`, and `check_or(key, quota, cost, fail_mode)`, which settles a failure of the server. Sealed |
