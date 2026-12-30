@@ -114,14 +114,19 @@ impl<C: Clock + Clone> Inner<C> {
     }
 
     fn sweep(&self) {
-        let mut limiters = self.lock();
-        limiters.retain(|_, limiter| {
+        // Walking every key takes a while, and every check needs the map, so its lock isn't held
+        // meanwhile.
+        let limiters: Vec<_> = self.lock().values().cloned().collect();
+
+        for limiter in limiters {
             limiter.retain_recent();
             limiter.shrink_to_fit();
-            // Under the map's lock no check can take a new reference, so a limiter that nobody
-            // holds and that has no keys can go.
-            !(limiter.is_empty() && Arc::strong_count(limiter) == 1)
-        });
+        }
+
+        // Under the map's lock no check can take a new reference, so a limiter that nobody holds
+        // and that has no keys can go.
+        self.lock()
+            .retain(|_, limiter| !limiter.is_empty() || Arc::strong_count(limiter) > 1);
     }
 }
 

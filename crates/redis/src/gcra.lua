@@ -1,16 +1,20 @@
--- One GCRA check. KEYS[1] holds the key's theoretical arrival time (TAT), in milliseconds of the
--- server's clock. ARGV: period_ms, limit, burst, cost.
--- Returns {1, remaining, reset_after_ms} when allowed, {0, retry_after_ms} when denied.
+-- One GCRA check. KEYS[1] holds the key's theoretical arrival time (TAT), in microseconds of the
+-- server's clock. ARGV: the emission interval in microseconds, burst, cost.
+-- Returns {1, remaining, reset_after} when allowed, {0, retry_after} when denied, in microseconds.
+--
+-- Every time is a whole number of microseconds, which Lua's numbers hold exactly, so no rounding
+-- denies the last unit of a burst.
 local time = redis.call('TIME')
-local now = tonumber(time[1]) * 1000 + math.floor(tonumber(time[2]) / 1000)
-local interval = tonumber(ARGV[1]) / tonumber(ARGV[2])
-local tolerance = interval * tonumber(ARGV[3])
+local now = tonumber(time[1]) * 1000000 + tonumber(time[2])
+local interval = tonumber(ARGV[1])
+local tolerance = interval * tonumber(ARGV[2])
 local tat = tonumber(redis.call('GET', KEYS[1])) or now
-local new_tat = math.max(tat, now) + interval * tonumber(ARGV[4])
-local allow_at = new_tat - tolerance
-if now < allow_at then
-  return {0, math.ceil(allow_at - now)}
+local new_tat = math.max(tat, now) + interval * tonumber(ARGV[3])
+local reset_after = new_tat - now
+
+if reset_after > tolerance then
+  return {0, reset_after - tolerance}
 end
-local reset_after = math.ceil(new_tat - now)
-redis.call('SET', KEYS[1], string.format('%.3f', new_tat), 'PX', reset_after)
-return {1, math.max(0, math.floor((tolerance - (new_tat - now)) / interval)), reset_after}
+
+redis.call('SET', KEYS[1], string.format('%.0f', new_tat), 'PX', math.ceil(reset_after / 1000))
+return {1, math.floor((tolerance - reset_after) / interval), reset_after}
