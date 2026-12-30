@@ -66,17 +66,24 @@ impl Quota {
         Self { burst, ..self }
     }
 
-    /// The time one unit takes to come back: `period / limit`.
+    /// The time one unit takes to come back: `period / limit`, rounded up to the whole microseconds
+    /// every limiter counts in, so none gives a unit back early.
     #[must_use]
     pub fn emission_interval(&self) -> Duration {
-        self.period / self.limit.max(1)
+        let micros = self
+            .period
+            .as_nanos()
+            .div_ceil(u128::from(self.limit.max(1)) * 1_000);
+        Duration::from_micros(u64::try_from(micros).unwrap_or(u64::MAX))
     }
 
     /// Checks the quota and a check's cost: `limit`, `burst` and `cost` above zero, a period of at
     /// least one millisecond per unit, and a cost no larger than the burst, which could never be
     /// allowed. Every limiter calls this before it checks.
     pub fn validate(&self, cost: u32) -> Result<(), RateLimitError> {
-        if self.limit == 0 || self.burst == 0 || self.emission_interval() < Duration::from_millis(1)
+        if self.limit == 0
+            || self.burst == 0
+            || self.period < Duration::from_millis(self.limit.into())
         {
             return Err(RateLimitError::InvalidQuota(*self));
         }
@@ -100,6 +107,12 @@ mod tests {
         assert_eq!(quota.burst, 5);
         assert_eq!(quota.emission_interval(), Duration::from_secs(720));
         assert_eq!(quota.with_burst(1).burst, 1);
+    }
+
+    #[test]
+    fn a_unit_never_comes_back_early() {
+        let sixth = Quota::per_second(6).emission_interval();
+        assert_eq!(sixth, Duration::from_micros(166_667));
     }
 
     #[test]

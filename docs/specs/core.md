@@ -27,7 +27,7 @@ minute per process.
 ## Guarantees and limits
 
 [Architecture](../architecture.md#guarantees-and-limits) has the library's. A unit takes at least a
-millisecond to come back, so a quota allows at most 1,000 units a second.
+millisecond to come back, so a quota gives back at most 1,000 units a second, after its burst.
 
 ## Errors
 
