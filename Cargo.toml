@@ -55,7 +55,7 @@ tracing = { version = "0.1.44" }
 thiserror = { version = "2.0.21" }
 
 # Tests: a Redis server per test in Docker.
-testcontainers-modules = { version = "0.15.0", features = ["redis"] }
+testcontainers-modules = { version = "0.16.0", features = ["redis"] }
 
 # Development and test builds keep line tables for backtraces but no full debug information, and
 # dependencies carry none, which shortens builds and links. This follows the Cargo book's
